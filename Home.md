@@ -33,7 +33,7 @@ Welcome to the backend server documentation for **Algorhythm**. This backend ser
     ```
 
 3. Set up the environment variables:
-    Create a `.env` file in the root directory and add a copy contents of .env.example and fill it in with your own.  For detailed instructions on what values to use, refer to the [Environment Configuration Guide](#environment-configuration-guide).
+    Create a `.env` file in the root directory and add a copy contents of .env.example and fill it in with your own.  For detailed instructions on what values to use, refer to the [Environment Configuration Guide](https://github.com/kimmu9512/Algorhythm-Backend/wiki/Configuring-environment-variables).
     <details>
     <summary><strong>Environment Configuration Guide</strong></summary>
 
