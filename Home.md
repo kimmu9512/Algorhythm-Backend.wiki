@@ -34,16 +34,23 @@ Welcome to the backend server documentation for **Algorhythm**. This backend ser
 
 3. Set up the environment variables:
     Create a `.env` file in the root directory and add a copy contents of .env.example and fill it in with your own.  For detailed instructions on what values to use, refer to the [environment configuration guide](https://github.com/kimmu9512/Algorhythm-Backend/wiki/Configuring-environment-variables).
-    <details>
-    <summary><strong>Environment Configuration Guide</strong></summary>
-
 
 4. Initialize the database:
+    Ensure PostgreSQL is installed and running on your machine.
+
+5. Run the `dump.sql` file**:
+    Use the following command to execute the `dump.sql` file and set up your database.
+
     ```sh
-    npm run migrate
+    psql -U your_username -d your_database -f path/to/dump.sql
     ```
+
+    Replace `your_username` with your PostgreSQL username, `your_database` with the name of your database, and `path/to/dump.sql` with the relative path to the `dump.sql` file.
+    This will populate your database with sample questions.
+
+    **Note:** If you prefer to create your own questions instead of using the sample questions, you can skip this step and directly start the development server as mentioned below.
 
 5. Start the development server:
     ```sh
-    npm run dev
+    npm start
     ```
