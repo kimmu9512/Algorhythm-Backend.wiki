@@ -24,7 +24,7 @@ Welcome to the backend server documentation for **Algorhythm**. This backend ser
 1. Clone the repository:
     ```sh
     git clone https://github.com/kimmu9512/Algorhythm-Backend.git
-    cd project-name
+    cd Algorhythm-Backend
     ```
 
 2. Install dependencies:
@@ -33,11 +33,11 @@ Welcome to the backend server documentation for **Algorhythm**. This backend ser
     ```
 
 3. Set up the environment variables:
-    Create a `.env` file in the root directory and add the following:
-    ```env
-    DATABASE_URL=your-database-url
-    JWT_SECRET=your-jwt-secret
-    ```
+    Create a `.env` file in the root directory and add a copy contents of .env.example and fill it in with your own.  [If you're unsure what values to use, click here to expand the guide.](#environment-configuration-guide)
+
+    <details>
+    <summary><strong>Environment Configuration Guide</strong></summary>
+
 
 4. Initialize the database:
     ```sh
