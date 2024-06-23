@@ -54,3 +54,220 @@ Welcome to the backend server documentation for **Algorhythm**. This backend ser
     ```sh
     npm start
     ```
+## Project Structure
+
+The project is organized as follows:
+The repository is organized into several directories and files, each serving a specific purpose to ensure modularity, scalability, and maintainability of the codebase.
+
+### Root Directory
+
+- **server.js**: The main entry point of the application. It initializes the server and sets up the necessary middleware and routes.
+- **package.json**: Contains metadata about the project and lists dependencies, scripts, and other configurations.
+- **package-lock.json**: Automatically generated file that locks the versions of the project's dependencies.
+- **.env**: Environment variables configuration file (not included in the repository for security reasons).
+- **.env.example**: Example environment variables file to help new developers set up their environment.
+- **.gitignore**: Specifies which files and directories should be ignored by Git.
+- **README.md**: Provides an overview of the project, including installation instructions, usage, and other relevant information.
+
+### Config Directory
+
+Contains configuration files for various services and settings.
+
+- **db.js**: Database configuration and connection setup.
+- **executeSQLFiles.js**: Utility to execute SQL files for database setup or migrations.
+- **firebaseConfig.js**: Configuration for Firebase services.
+
+### Controllers Directory
+
+Houses the controller logic for handling incoming requests and interacting with services and the database.
+
+- **adminController.js**: Contains functions related to only admin allowed functions ( creating questions )
+- **authController.js**: Handles authentication-related operations.
+- **judgeController.js**: Manages the logic for judging code submissions.
+- **questionController.js**:Handles operations related to questions, including retrieval, suggesting questions based on user performance history, recording user attempts, and providing enriched question data with user history for the Algorhythm project.
+### Middlewares Directory
+
+Contains middleware functions that are used to process requests before reaching the controllers.
+
+- **adminCheck.js**: Middleware to verify if the user has admin privileges.
+- **attachUser.js**: Middleware to attach the authenticated user to the request object.
+- **authCheck.js**: Middleware to check if the user is authenticated.
+
+### Resources Directory
+
+Contains resources that are used by the application but are not part of the core logic.
+
+- **predefined_code.py**: Predefined Python code snippet used within the application to attach to users’ code to make it executable in the Judge API.
+
+### Routes Directory
+
+Defines the application's API routes, mapping HTTP methods and endpoints to controller functions.
+
+- **adminRoutes.js**: Routes for admin-related operations.
+- **authRoutes.js**: Routes for authentication-related operations.
+- **judgeRoutes.js**: Routes for judging code submissions.
+- **questionRoutes.js**: Routes for managing questions.
+
+### SQL Directory
+
+Contains SQL files used for database setup and migrations.
+
+- **createQuestionCategory.sql**: SQL script for creating the `QuestionCategory` table.
+- **createQuestionCategoryHistory.sql**: SQL script for creating the `QuestionCategoryHistory` table.
+- **createQuestionInput.sql**: SQL script for creating the `QuestionInput` table.
+- **createQuestionsTable.sql**: SQL script for creating the `Questions` table.
+- **createUserQuestionHistoryTable.sql**: SQL script for creating the `UserQuestionHistory` table.
+- **createUsersTable.sql**: SQL script for creating the `Users` table.
+
+### Utils Directory
+
+Contains utility functions and helpers used throughout the application.
+
+- **helpers.js**: Contains a helper function that creates Python code for the Judge API using a predefined template based on the provided function name and test cases.
+
+### Other Files
+
+- **dump.sql**: SQL dump file for database backup or initialization (if applicable).
+
+This project structure is designed to follow best practices and principles such as modularity, separation of concerns, and maintainability, making it easier for developers to navigate and contribute to the project.
+
+# API Endpoints
+
+## Authentication Endpoints
+
+**Base URL: `/auth`**
+
+### 1. Register User
+
+- **Endpoint:** `POST /register`
+- **Description:** Registers a new user with their email and UID after Firebase has registered the user. The backend verifies the ID token with Firebase, checks if the user already exists, and then registers the new user and initializes category history.
+- **Request Body:**
+  - `email`: User's email (string)
+  - `idToken `: User's Firebase ID token (string)
+- **Response:**
+  - **Success:** 201 Created
+  - **Failure:** 400 Bad Request, 500 Internal Server Error
+> **Note:** There was no need to implement login or logout functionality on the backend. Firebase Authentication handles user authentication, including login and logout, ensuring secure management of user sessions.
+
+## Admin Endpoints
+
+**Base URL: `/admin`**
+
+### 1. Add Question
+
+- **Endpoint:** `POST /add-question`
+- **Middleware:** `authCheck`, `attachUser`, `adminCheck`
+- **Description:** Adds a new coding question. The user must be authenticated and have admin privileges to use this endpoint.
+- **Request Body:**
+  - `descriptionValues`
+    - `description`: Question description
+    - `functionName`: Function name
+    - `questionTitle`: Question title
+    - `selectedCategory`: Selected category
+    - `selectedDifficulty`: Selected difficulty
+    - `videoUrl`: Video URL
+  - `interactionValues`
+    - `code`: Solution code
+    - `testCases`: Array of test cases, each containing name and value. The value represents parameter values for the function, and no result is needed. Test cases are required to provide users with example parameter values.
+- **Response:**
+  - **Success:** 201 Created
+  - **Failure:** 400 Bad Request, 500 Internal Server Error
+
+## Question Endpoints
+
+**Base URL: `/questions`**
+
+### 1. Get Random Question
+
+- **Endpoint:** `GET /random`
+- **Description:** Fetches a random question from the pool of questions in the database.
+- **Response:**
+    - **Status Code:** 200 OK
+    - **Body:**
+      ```json
+      {
+        "id": 1,
+        "title": "Two Sum",
+        "category": "array",
+        "difficulty": "easy",
+        "video_url": "http://example.com/video",
+        "description": "<p>Given an array of integers ...</p>",
+        "solution_code": "def two_sum(nums, target): ...",
+        "default_code": "def two_sum(nums, target):",
+        "method_name": "two_sum"
+      }
+
+### 2. Get Suggested Questions
+
+- **Endpoint:** `GET /suggestions`
+- **Middleware:** `authCheck`, `attachUser`
+- **Description:** Fetches suggested questions for the authenticated user.The user must be authenticated
+- **Response:**
+  - **Success:** 200 OK
+  - **Failure:** 500 Internal Server Error
+
+### 3. Get User Questions
+
+- **Endpoint:** `GET /user-questions`
+- **Middleware:** `authCheck`, `attachUser`
+- **Description:** Fetches all questions along with user history.
+- **Response:**
+  - **Success:** 200 OK
+  - **Failure:** 500 Internal Server Error
+
+### 4. Get Question by ID
+
+- **Endpoint:** `GET /:id`
+- **Description:** Fetches a question by its ID.
+- **Response:**
+  - **Success:** 200 OK
+  - **Failure:** 404 Not Found, 500 Internal Server Error
+
+### 5. Get Question Input
+
+- **Endpoint:** `GET /input/:id`
+- **Description:** Fetches input for a specific question.
+- **Response:**
+  - **Success:** 200 OK
+  - **Failure:** 500 Internal Server Error
+
+### 6. Record Attempt
+
+- **Endpoint:** `POST /attempt/:questionTitle`
+- **Middleware:** `authCheck`, `attachUser`
+- **Description:** Records an attempt for a specific question.
+- **Request Body:**
+  - `startTime`: Start time of the attempt
+  - `endTime`: End time of the attempt
+- **Response:**
+  - **Success:** 200 OK
+  - **Failure:** 404 Not Found, 500 Internal Server Error
+
+## Judge Endpoints
+
+**Base URL: `/judge`**
+
+### 1. Submit Code for Evaluation
+
+- **Endpoint:** `POST /submit`
+- **Middleware:** `authCheck`, `attachUser`
+- **Description:** Submits code for results on test case on user's code from Judge0
+- **Request Body:**
+  - `language_id`: ID of the programming language
+  - `source_code`: Source code to be evaluated
+  - `inputs`: Array of inputs for the code
+  - `question_id`: ID of the question
+- **Response:**
+  - **Success:** 200 OK
+  - **Failure:** 500 Internal Server Error
+
+### 2. Submit Solution for Expected Output
+
+- **Endpoint:** `POST /solution/:questionId`
+- **Middleware:** `authCheck`, `attachUser`
+- **Description:** Submits solution code for a specific test case to get the expected output.
+- **Request Body:**
+  - `inputs`: Array of inputs for the solution
+- **Response:**
+  - **Success:** 200 OK
+  - **Failure:** 404 Not Found, 500 Internal Server Error
