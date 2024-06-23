@@ -271,3 +271,102 @@ This project structure is designed to follow best practices and principles such 
 - **Response:**
   - **Success:** 200 OK
   - **Failure:** 404 Not Found, 500 Internal Server Error
+
+## Database Schema
+
+### Schema Diagram
+
+Below is the diagram representing the database schema. This visual aid helps in understanding the relationships between different tables and the overall structure of the database.
+![Database Schema Diagram](link_to_your_diagram)
+### Tables
+
+#### Users
+| Column        | Data Type  | Constraints              | Description                                  |
+|---------------|------------|--------------------------|----------------------------------------------|
+| id            | SERIAL     | PRIMARY KEY              | Unique identifier for each user              |
+| email         | VARCHAR(255)| UNIQUE, NOT NULL        | User's email address                         |
+| firebase_uid  | VARCHAR(255)| NOT NULL                | Firebase UID for user authentication         |
+
+#### Questions
+| Column         | Data Type      | Constraints              | Description                                 |
+|----------------|----------------|--------------------------|---------------------------------------------|
+| id             | SERIAL         | PRIMARY KEY              | Unique identifier for each question         |
+| title          | VARCHAR(255)   | UNIQUE, NOT NULL         | Title of the question                       |
+| category       | question_category | NOT NULL              | Category of the question                    |
+| difficulty     | VARCHAR(50)    | NOT NULL                 | Difficulty level of the question            |
+| video_url      | VARCHAR(255)   | NOT NULL                 | URL to the question's video explanation     |
+| description    | TEXT           | NOT NULL                 | Detailed description of the question        |
+| solution_code  | TEXT           | NOT NULL                 | Solution code for the question              |
+| default_code   | TEXT           | NOT NULL                 | Default code template for the question      |
+| method_name    | VARCHAR(255)   | NOT NULL                 | Name of the method to be implemented        |
+
+#### Question Inputs
+| Column        | Data Type      | Constraints              | Description                                  |
+|---------------|----------------|--------------------------|----------------------------------------------|
+| id            | SERIAL         | PRIMARY KEY              | Unique identifier for each input             |
+| question_id   | INTEGER        | NOT NULL                 | Reference to the associated question         |
+| input_name    | VARCHAR(255)   | NOT NULL                 | Name of the input                            |
+| example_value | TEXT           | NOT NULL                 | Example value for the input                  |
+| input_order   | INTEGER        | NOT NULL                 | Order of the input                           |
+| FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE | | |
+| CONSTRAINT question_inputs_question_id_input_order_unique UNIQUE (question_id, input_order) | | |
+
+#### User Question History
+| Column         | Data Type      | Constraints              | Description                                  |
+|----------------|----------------|--------------------------|----------------------------------------------|
+| id             | SERIAL         | PRIMARY KEY              | Unique identifier for each history record    |
+| user_id        | INTEGER        | NOT NULL                 | Reference to the associated user             |
+| question_id    | INTEGER        | NOT NULL                 | Reference to the associated question         |
+| attempts       | INTEGER        | NOT NULL                 | Number of attempts made by the user          |
+| pre15_attempts | INTEGER        | NOT NULL                 | Attempts made within the last 15 days        |
+| prev_time      | INTEGER        | NOT NULL                 | Time taken for the previous attempt          |
+| last_solved    | TIMESTAMP      | NOT NULL                 | Timestamp when the question was last solved  |
+| FOREIGN KEY (user_id) REFERENCES users (id) | | |
+| FOREIGN KEY (question_id) REFERENCES questions (id) | | |
+
+#### User Category History
+| Column         | Data Type      | Constraints              | Description                                  |
+|----------------|----------------|--------------------------|----------------------------------------------|
+| id             | SERIAL         | PRIMARY KEY              | Unique identifier for each history record    |
+| user_id        | INTEGER        | NOT NULL                 | Reference to the associated user             |
+| category       | question_category | NOT NULL              | Category associated with the history record  |
+| last_solved    | TIMESTAMP      | NOT NULL                 | Timestamp when the category was last solved  |
+| FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE | | |
+| CREATE UNIQUE INDEX idx_user_category ON user_category_history (user_id, category) | | |
+
+### Relationships
+
+- **Users** and **Questions**: One-to-Many relationship where a user can solve multiple questions.
+  - `Users.id` (PK) ↔ `UserQuestionHistory.user_id` (FK)
+  - `Questions.id` (PK) ↔ `UserQuestionHistory.question_id` (FK)
+
+### Indexes
+
+- **Users**
+  - `email_index` on `email`
+  
+- **Questions**
+  - `title_index` on `title`
+
+### Constraints
+
+- **Users**
+  - `email` must be unique.
+  - `firebase_uid` cannot be null.
+  
+- **Questions**
+  - `title` must be unique and cannot be null.
+  - `category`, `difficulty`, `video_url`, `description`, `solution_code`, `default_code`, and `method_name` cannot be null.
+
+### Example Queries
+
+```sql
+-- Retrieve all users
+SELECT * FROM Users;
+
+-- Retrieve all questions with difficulty 'Medium'
+SELECT * FROM Questions WHERE difficulty = 'Medium';
+
+-- Add a new question
+INSERT INTO Questions (title, category, difficulty, video_url, description, solution_code, default_code, method_name) 
+VALUES ('Example Question', 'Arrays and Hashing', 'Medium', 'http://example.com/video', 'This is an example question.', 'def solution(): pass', 'def solution(): pass', 'solution');
