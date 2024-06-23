@@ -8,11 +8,7 @@ Welcome to the backend server documentation for **Algorhythm**. This backend ser
 2. [Project Structure](#project-structure)
 3. [API Endpoints](#api-endpoints)
 4. [Database Schema](#database-schema)
-5. [Authentication](#authentication)
-6. [Environment Configuration](#environment-configuration)
-7. [Deployment](#deployment)
-8. [Contributing](#contributing)
-9. [License](#license)
+
 
 
 ## Getting Started
