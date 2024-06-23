@@ -277,7 +277,7 @@ This project structure is designed to follow best practices and principles such 
 ### Schema Diagram
 
 Below is the diagram representing the database schema. This visual aid helps in understanding the relationships between different tables and the overall structure of the database.
-![Database Schema Diagram](link_to_your_diagram)
+![Database Schema Diagram](https://github.com/kimmu9512/Algorhythm-Backend/assets/84740321/1748715e-160f-4dfa-aed4-a8188d68432f)
 ### Tables
 
 #### Users
